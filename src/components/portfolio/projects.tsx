@@ -62,11 +62,24 @@ function ProjectModal({ project, onClose }: { project: ProjectProps; onClose: ()
           {/* Image / Video Gallery */}
           {hasImages && (
             <div className="relative w-full aspect-video bg-secondary rounded-t-2xl overflow-hidden">
-              <img
-                src={project.images[imageIndex]}
-                alt={`${project.title} - aperçu ${imageIndex + 1}`}
-                className="w-full h-full object-cover"
-              />
+              {project.images[imageIndex].endsWith(".mp4") ? (
+                <video
+                  key={project.images[imageIndex]}
+                  src={project.images[imageIndex]}
+                  className="w-full h-full object-contain bg-black"
+                  controls
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-label={`${project.title} - vidéo ${imageIndex + 1}`}
+                />
+              ) : (
+                <img
+                  src={project.images[imageIndex]}
+                  alt={`${project.title} - aperçu ${imageIndex + 1}`}
+                  className="w-full h-full object-cover"
+                />
+              )}
               {project.images.length > 1 && (
                 <>
                   <button

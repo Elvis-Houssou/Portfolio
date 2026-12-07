@@ -25,6 +25,36 @@ export const projects: ProjectProps[] = [
   //   ],
   // },
   {
+    title: "Soon Ledger — Suivi des engagements",
+    description:
+      "SaaS B2B de suivi des engagements dans les équipes : tâches avec preuves de travail, revues, règlement versionné, manquements et décisions humaines, module financier optionnel. FastAPI + Next.js.",
+    longDescription:
+      "Application qui remplace les tableurs et outils de notes pour suivre ce que chacun s'est engagé à faire dans une organisation. Un manager crée une tâche avec ses critères de réussite, son échéance et les preuves attendues (lien, fichier, texte, checklist, regroupées en « toutes requises » ou « au moins une »). L'assigné soumet ses preuves, le relecteur valide, demande une correction ou pose une question. En cas de manquement, un dossier est ouvert : la personne concernée a un délai pour se justifier, puis un décideur rend une décision motivée (aucune suite, avertissement, sanction) selon un règlement versionné, sans effet rétroactif. Un module financier optionnel calcule les amendes, plafonds, reports et dettes de chaque mois. Tout est consigné dans un journal d'audit chaîné, dont l'intégrité est vérifiable. L'API FastAPI (SQLAlchemy 2, Alembic, PostgreSQL Neon) est découpée en modules métier avec cloisonnement par organisation et quatre rôles ; le frontend Next.js est une PWA bilingue (FR / EN) avec vues Liste et Kanban. Fichiers sur Cloudflare R2, e-mails via Resend, CI GitHub Actions.",
+    technologies: ["FastAPI", "Next.js", "TypeScript", "PostgreSQL", "SQLAlchemy", "PWA", "Cloudflare R2", "GitHub Actions"],
+    link: "https://soon-ledger.vercel.app",
+    github: "https://github.com/Elvis-Houssou/Soon-Ledger",
+    featured: true,
+    images: [
+      "/images/soon-ledger/vue-ensemble.png",
+      "/images/soon-ledger/tour-admin.mp4",
+      "/images/soon-ledger/taches-kanban.png",
+      "/images/soon-ledger/revue-detail.png",
+      "/images/soon-ledger/manager-valide-une-tache.mp4",
+      "/images/soon-ledger/manquement.png",
+      "/images/soon-ledger/membre-justifie-un-manquement.mp4",
+      "/images/soon-ledger/finances.png",
+      "/images/soon-ledger/mobile-membre.mp4",
+      "/images/soon-ledger/connexion.png",
+    ],
+    highlights: [
+      "Tâches avec critères de réussite et preuves attendues (ET / OU), vues Liste et Kanban",
+      "Revue des preuves : valider, demander une correction ou poser une question",
+      "Manquements : justification, décision humaine motivée, règlement versionné sans effet rétroactif",
+      "Module financier optionnel : amendes, plafond mensuel, reports et dettes calculés automatiquement",
+      "Journal d'audit chaîné, cloisonnement par organisation et quatre rôles",
+    ],
+  },
+  {
     title: "Soon Trade — Plateforme B2B de sourcing",
     description:
       "Plateforme B2B de sourcing et d'intermédiation commerciale : demandes d'achat, consultation des fournisseurs, propositions, commandes et livraisons, avec trois espaces (acheteur, fournisseur, équipe interne). FastAPI + Next.js.",

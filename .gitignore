@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# medias bruts (contient des identifiants de demo)
+/public/images/portfolio/
