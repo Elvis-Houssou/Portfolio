@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { TooltipProvider } from '@/components/ui/tooltip';
 
@@ -7,6 +7,8 @@ const inter = Inter({
   subsets: ["latin"],
   variable: '--font-inter'
 });
+const display = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-display" })
+const code = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-code" })
 
 const BASE_URL = "https://elvis-houssou.vercel.app/"
 // const BASE_URL = "https://elvishoussou.dev"
@@ -118,7 +120,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className="bg-background">
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${display.variable} ${code.variable} font-sans antialiased bg-white`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

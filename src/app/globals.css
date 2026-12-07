@@ -71,3 +71,24 @@
     animation: none;
     mix-blend-mode: normal;
 }
+/* ── Registre : typos, mouvements ─────────────────────────────── */
+html { scroll-behavior: smooth; }
+body { color: #0B1530; }
+.font-display { font-family: var(--font-display), system-ui, sans-serif; }
+.font-code { font-family: var(--font-code), ui-monospace, monospace; }
+
+@keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(31,79,224,.45) } 70% { box-shadow: 0 0 0 12px rgba(31,79,224,0) } }
+@keyframes flap { 0% { transform: rotateX(90deg); opacity: 0 } 60% { transform: rotateX(-14deg); opacity: 1 } 100% { transform: none } }
+@keyframes rise { from { transform: translateY(110%) } to { transform: none } }
+@keyframes halo { 0%,100% { transform: scale(1); opacity: .7 } 50% { transform: scale(1.06); opacity: 1 } }
+
+.flap { display: inline-block; animation: flap .7s cubic-bezier(.3,1.4,.5,1) both; }
+.rise { display: block; animation: rise 1s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Orbite 3D : tous les niveaux gardent la profondeur pour que les cartes passent devant et derrière le portrait. */
+.p3 { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .flap, .rise { animation: none !important; }
+}

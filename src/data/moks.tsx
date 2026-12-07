@@ -466,7 +466,7 @@ export const faqs = [
 
 export const contacts = [
   { id: 'email',    label: 'Email',    href: 'mailto:houssouelvis@gmail.com',       icon: Mail,          color: 'from-orange-500 to-red-500',    shadow: 'shadow-orange-500/30' },
-  { id: 'phone',    label: 'Tel',      href: 'tel:+2250554987943',                  icon: Phone,         color: 'from-green-500 to-emerald-500', shadow: 'shadow-green-500/30'  },
+  { id: 'phone',    label: 'Téléphone',     href: 'tel:+2250554987943',                  icon: Phone,         color: 'from-green-500 to-emerald-500', shadow: 'shadow-green-500/30'  },
   { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/2250554987943',         icon: MessageCircle, color: 'from-teal-400 to-green-500',    shadow: 'shadow-teal-500/30'   },
   { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/elvis-houssou-228056231/', icon: Linkedin,    color: 'from-blue-600 to-blue-400',     shadow: 'shadow-blue-500/30'   },
   { id: 'github',   label: 'GitHub',   href: 'https://github.com/Elvis-Houssou',   icon: Github,        color: 'from-zinc-700 to-zinc-500',     shadow: 'shadow-zinc-500/30'   },

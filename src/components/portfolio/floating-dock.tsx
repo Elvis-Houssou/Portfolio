@@ -1,30 +1,34 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useSpring, useTransform, useMotionValue } from 'framer-motion'
+import { createPortal } from 'react-dom'
+import { motion, AnimatePresence, LayoutGroup, useSpring, useTransform, useMotionValue, type MotionValue } from 'framer-motion'
 import { contacts } from '@/data/moks'
 
+type Contact = typeof contacts[0]
 
+// Chaque icône a son propre ressort et son propre retard : elles voyagent une à une, pas en bloc.
+const travel = (i: number) => ({ type: 'spring' as const, stiffness: 140, damping: 19, mass: 0.9, delay: i * 0.08 })
 
-// ─── Desktop item: magnification on mouseY ──────────────────────────────────
-function DockItemDesktop({
-  contact,
-  mouseY,
-}: {
-  contact: typeof contacts[0]
-  mouseY: ReturnType<typeof useMotionValue<number>>
+/**
+ * Une icône de contact. La même `layoutId` existe à droite de l'écran et dans le pied de page :
+ * quand l'une disparaît et que l'autre apparaît, Motion fait voyager l'icône de l'une à l'autre.
+ * La tuile garde la même taille dans les deux états, donc le voyage est une simple translation (aucune déformation).
+ */
+function DockIcon({ contact, i, landed, mouseY, enter }: {
+  contact: Contact; i: number; landed: boolean; mouseY: MotionValue<number>; enter: boolean
 }) {
   const Icon = contact.icon
   const ref = useRef<HTMLAnchorElement>(null)
   const [hovered, setHovered] = useState(false)
 
+  // Grossissement au survol, seulement quand le dock flotte.
   const distance = useTransform(mouseY, (val) => {
-    if (!ref.current) return 0
-    const rect = ref.current.getBoundingClientRect()
-    return Math.abs(val - (rect.top + rect.height / 2))
+    if (landed || !ref.current) return Infinity
+    const r = ref.current.getBoundingClientRect()
+    return Math.abs(val - (r.top + r.height / 2))
   })
-  const scale = useTransform(distance, [0, 60, 120], [1.45, 1.2, 1])
-  const scaleSpring = useSpring(scale, { stiffness: 320, damping: 26 })
+  const scale = useSpring(useTransform(distance, [0, 60, 120], [1.3, 1.12, 1]), { stiffness: 320, damping: 26 })
 
   return (
     <motion.a
@@ -32,122 +36,84 @@ function DockItemDesktop({
       href={contact.href}
       target={contact.id !== 'phone' && contact.id !== 'email' ? '_blank' : undefined}
       rel="noopener noreferrer"
+      aria-label={contact.label}
+      layoutId={`dock-${contact.id}`}
+      layout="position"
+      initial={enter ? { opacity: 0, x: 40 } : false}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ ...travel(i), layout: travel(i) }}
+      whileHover={landed ? { y: -5 } : undefined}
+      whileTap={{ scale: 0.9 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      style={{ scale: scaleSpring }}
-      layout
-      layoutId={`dock-item-${contact.id}`}
-      transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-      className="relative flex items-center justify-center origin-center"
+      style={landed ? undefined : { scale }}
+      className="pointer-events-auto relative flex h-9 w-9 items-center justify-center lg:h-11 lg:w-11"
     >
-      {/* Tooltip — appears to the left of the dock */}
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            initial={{ opacity: 0, x: 6, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 6, scale: 0.9 }}
-            transition={{ duration: 0.14 }}
-            className="absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-foreground text-background text-xs font-semibold whitespace-nowrap pointer-events-none shadow-lg"
-          >
-            {contact.label}
-            <span className="absolute top-1/2 left-full -translate-y-1/2 border-4 border-transparent border-l-foreground" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br ${contact.color} shadow-md ${contact.shadow}`}>
-        <Icon size={16} className="text-white" />
-      </div>
+      <span className={`flex h-9 w-9 items-center justify-center rounded-xl lg:h-11 lg:w-11 lg:rounded-[14px] bg-gradient-to-br ${contact.color} shadow-lg ${contact.shadow}`}>
+        <Icon size={17} className="text-white" />
+      </span>
+      {landed ? (
+        <motion.span
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35 + i * 0.08 }}
+          className="absolute top-full mt-1.5 whitespace-nowrap text-[11px] font-medium text-[#0B1530]"
+        >
+          {contact.label}
+        </motion.span>
+      ) : (
+        <AnimatePresence>
+          {hovered && (
+            <motion.span
+              initial={{ opacity: 0, x: 6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 6 }}
+              transition={{ duration: 0.14 }}
+              className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg bg-[#0B1530] px-2.5 py-1 text-xs font-semibold text-white shadow-lg"
+            >
+              {contact.label}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      )}
     </motion.a>
   )
 }
 
-// ─── Mobile item: compact, no magnification ──────────────────────────────────
-function DockItemMobile({ contact }: { contact: typeof contacts[0] }) {
-  const Icon = contact.icon
-  return (
-    <motion.a
-      href={contact.href}
-      target={contact.id !== 'phone' && contact.id !== 'email' ? '_blank' : undefined}
-      rel="noopener noreferrer"
-      layout
-      layoutId={`dock-item-${contact.id}`}
-      whileTap={{ scale: 0.88 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-      className="relative flex items-center justify-center"
-    >
-      <div className={`w-8 h-8 rounded-xl flex items-center justify-center bg-gradient-to-br ${contact.color} shadow-md ${contact.shadow}`}>
-        <Icon size={14} className="text-white" />
-      </div>
-    </motion.a>
-  )
-}
-
-// ─── Main component ──────────────────────────────────────────────────────────
+/** Contacts flottants à droite ; ils descendent se poser un par un dans le pied de page (#dock-slot). */
 export function FloatingDock() {
-  const [inFooter, setInFooter] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  const [landed, setLanded] = useState(false)
+  const [entered, setEntered] = useState(false)
   const mouseY = useMotionValue(Infinity)
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 1024)
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-
+    setSlot(document.getElementById('dock-slot'))
+    const t = setTimeout(() => setEntered(true), 1200)
     const footer = document.querySelector('footer')
-    if (!footer) return
-    const observer = new IntersectionObserver(
-      ([entry]) => setInFooter(entry.isIntersecting),
-      { threshold: 0.1 }
-    )
-    observer.observe(footer)
-
-    return () => {
-      window.removeEventListener('resize', checkMobile)
-      observer.disconnect()
-    }
+    const observer = new IntersectionObserver(([e]) => setLanded(e.isIntersecting), { threshold: 0.35 })
+    if (footer) observer.observe(footer)
+    return () => { clearTimeout(t); observer.disconnect() }
   }, [])
 
-  if (inFooter) return null
+  const icons = (isLanded: boolean) =>
+    contacts.map((c, i) => <DockIcon key={c.id} contact={c} i={i} landed={isLanded} mouseY={mouseY} enter={!entered && !isLanded} />)
 
-  // ── Mobile: vertical pill on the right ──────────────────────────────────
-  if (isMobile) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: 40 }}
-        transition={{ type: 'spring', stiffness: 280, damping: 26, delay: 0.4 }}
-        className="fixed right-2 z-30"
-        style={{ top: "50%", y: "-50%" }}
-      >
-        <div className="flex flex-col items-center gap-2 px-2 py-3 rounded-2xl bg-background/80 backdrop-blur-xl border border-border shadow-xl">
-          {contacts.map((c) => (
-            <DockItemMobile key={c.id} contact={c} />
-          ))}
-        </div>
-      </motion.div>
-    )
-  }
-
-  // ── Desktop: horizontal dock at the bottom ───────────────────────────────
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 40 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30, delay: 0.5 }}
-      onMouseMove={(e) => mouseY.set(e.clientY)}
-      onMouseLeave={() => mouseY.set(Infinity)}
-      className="fixed bottom-6 z-30"
-      style={{ left: "50%", x: "-50%" }}
-    >
-      <div className="flex items-center gap-3 px-5 py-3 rounded-3xl bg-background/75 backdrop-blur-xl border border-border shadow-2xl">
-        {contacts.map((contact) => (
-          <DockItemDesktop key={contact.id} contact={contact} mouseY={mouseY} />
-        ))}
-      </div>
-    </motion.div>
+    <LayoutGroup id="dock">
+      {landed && slot ? (
+        createPortal(<nav aria-label="Contacts" className="flex gap-7 pb-6 lg:gap-6">{icons(true)}</nav>, slot)
+      ) : (
+        // Simple colonne de placement, sans fond : seules les icônes sont visibles et bougent.
+        <aside
+          aria-label="Me contacter"
+          onMouseMove={(e) => mouseY.set(e.clientY)}
+          onMouseLeave={() => mouseY.set(Infinity)}
+          className="pointer-events-none fixed right-2 top-1/2 z-30 flex -translate-y-1/2 flex-col gap-2.5 lg:right-6 lg:gap-3"
+        >
+          {icons(false)}
+        </aside>
+      )}
+    </LayoutGroup>
   )
 }

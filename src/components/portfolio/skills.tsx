@@ -1,96 +1,97 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { ChevronRight } from 'lucide-react'
-import { skills } from '@/data/moks'
+import { motion } from "framer-motion"
+import { MonitorSmartphone, Server, Database, Rocket, ArrowRight } from "lucide-react"
+import { requestPath, type Tech } from "@/data/stack"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils"
 
-const allSkills = Object.values(skills).flatMap(cat => cat.items.map(item => item.name))
+const stepIcons = [MonitorSmartphone, Server, Database, Rocket]
+const looks = [
+  { card: "bg-white border-[#D6E0FA]", sub: "text-[#3A4566]", line: "border-[#EEF3FF]", icon: "bg-[#EEF3FF] text-[#1F4FE0]" },
+  { card: "bg-[#1F4FE0] border-[#1F4FE0] text-white", sub: "text-[#D3DDFB]", line: "border-white/20", icon: "bg-white/15 text-white" },
+  { card: "bg-white border-[#D6E0FA]", sub: "text-[#3A4566]", line: "border-[#EEF3FF]", icon: "bg-[#EEF3FF] text-[#1F4FE0]" },
+  { card: "bg-[#0B1530] border-[#0B1530] text-white", sub: "text-[#A9BCF5]", line: "border-white/10", icon: "bg-white/10 text-white" },
+]
 
+/** Logo officiel d'une techno, en blanc sur sa couleur de marque. */
+export function TechIcon({ tech, size = 34 }: { tech: Tech; size?: number }) {
+  return (
+    <span aria-hidden className="flex flex-none items-center justify-center rounded-[9px]" style={{ width: size, height: size, background: tech.color }}>
+      <span
+        className="block bg-white"
+        style={{ width: size * 0.56, height: size * 0.56, mask: `url(${tech.icon}) center / contain no-repeat`, WebkitMask: `url(${tech.icon}) center / contain no-repeat` }}
+      />
+    </span>
+  )
+}
+
+/** 03 · Le trajet d'une requête : chaque étape sort de derrière la précédente puis se met en place. */
 export function Skills() {
-  const [activeCategory, setActiveCategory] = useState("frontend")
-  const currentCategory = Object.entries(skills).find(([key]) => key === activeCategory)?.[1]
+  const isMobile = useIsMobile()
 
   return (
-    <section id="skills" className="w-full py-20 px-4">
-      <div className="container mx-auto max-w-6xl">
-        <div className="text-center mb-16">
-          <p className="text-primary font-medium mb-2 text-sm tracking-wide uppercase">
-            Compétences
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground text-balance">
-            Mes compétences techniques
-          </h2>
-          <p className="text-muted-foreground mt-4 text-lg">
-            Une expertise développée à travers des projets réels et des apprentissages continus
-          </p>
-        </div>
-
-        {/* Category Navigation */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {Object.entries(skills).map(([key, category]) => {
-            const Icon = category.icon
-            const isActive = activeCategory === key
-            return (
-              <button
-                key={key}
-                onClick={() => setActiveCategory(key)}
-                className={`px-6 py-3 rounded-full font-semibold transition-all duration-300 flex items-center gap-2 ${
-                  isActive
-                    ? `bg-gradient-to-r ${category.color} text-white shadow-lg scale-105`
-                    : 'bg-card border border-border text-foreground hover:border-primary/50'
-                }`}
-              >
-                <Icon size={18} />
-                {category.title}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Skills Grid Display */}
-        {currentCategory && (
-          <div className="mb-16">
-            <div className="grid md:grid-cols-2 gap-4">
-              {currentCategory.items.map((skill, index) => (
-                <div
-                  key={skill.name}
-                  className="group p-5 rounded-xl bg-card border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-lg cursor-default"
-                  style={{
-                    animationDelay: `${index * 50}ms`,
-                  }}
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <h4 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
-                      {skill.name}
-                    </h4>
-                    <ChevronRight className="text-primary opacity-0 group-hover:opacity-100 transition-opacity" size={20} />
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {skill.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* All Technologies Cloud */}
-        <div className="mt-16 pt-12 border-t border-border/50">
-          <h3 className="text-center text-sm font-medium text-muted-foreground mb-6 uppercase tracking-widest">
-            Toutes les technologies
-          </h3>
-          <div className="flex flex-wrap justify-center gap-3">
-            {allSkills.map((tech) => (
-              <span
-                key={tech}
-                className="px-4 py-2 rounded-full bg-primary/5 text-primary text-sm font-medium border border-primary/20 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300 cursor-default"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
+    <section id="stack" className="mx-auto max-w-6xl scroll-mt-10 px-6 py-24 lg:pl-28 lg:pr-24">
+      <div className="mb-10 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="font-display text-4xl font-medium tracking-tight sm:text-5xl">
+          <span className="font-code align-top text-base text-[#1F4FE0]">03 </span>Le trajet d&apos;une requête
+        </h2>
+        <p className="font-code text-xs text-[#3A4566]">MA STACK, DANS L&apos;ORDRE OÙ ELLE TRAVAILLE</p>
       </div>
+
+      <motion.ol initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-15%" }} className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {requestPath.map((step, k) => {
+          const Icon = stepIcons[k]
+          const look = looks[k]
+          const start = k * 0.6
+          return (
+            <motion.li
+              key={step.title}
+              variants={{
+                hidden: k === 0 ? { opacity: 0, scale: 0.9 } : isMobile ? { opacity: 0, y: "-40%", scale: 0.92 } : { opacity: 0, x: "-105%", scale: 0.92 },
+                shown: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.8, delay: start, ease: [0.2, 0.8, 0.2, 1] } },
+              }}
+              className="relative"
+              style={{ zIndex: 10 - k }}
+            >
+              <div className={cn("h-full rounded-[20px] border-[1.5px] p-5 shadow-[0_24px_50px_rgba(11,42,134,.12)]", look.card)}>
+                <div className="mb-1.5 flex items-center gap-3">
+                  <span className={cn("flex h-[42px] w-[42px] items-center justify-center rounded-xl", look.icon)}><Icon size={20} /></span>
+                  <span>
+                    <span className={cn("font-code block text-[11px]", look.sub)}>ÉTAPE {k + 1}</span>
+                    <span className="text-xl font-semibold">{step.title}</span>
+                  </span>
+                </div>
+                <p className={cn("mb-3 text-[13px]", look.sub)}>{step.lead}</p>
+                <ul>
+                  {step.techs.map((t, j) => (
+                    <motion.li
+                      key={t.name}
+                      variants={{ hidden: { opacity: 0, y: 10 }, shown: { opacity: 1, y: 0, transition: { duration: 0.4, delay: start + 0.45 + j * 0.07 } } }}
+                      className={cn("flex items-center gap-2.5 border-t py-2", look.line)}
+                    >
+                      <TechIcon tech={t} />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">{t.name}</span>
+                        <span className={cn("block text-xs", look.sub)}>{t.role}</span>
+                      </span>
+                    </motion.li>
+                  ))}
+                </ul>
+              </div>
+              {k < requestPath.length - 1 && (
+                <motion.span
+                  aria-hidden
+                  variants={{ hidden: { opacity: 0, scale: 0.5 }, shown: { opacity: 1, scale: 1, transition: { delay: start + 0.7 } } }}
+                  className="absolute -right-[27px] top-7 z-20 hidden h-[34px] w-[34px] items-center justify-center rounded-full bg-[#1F4FE0] text-white shadow-[0_0_0_5px_#fff] lg:flex"
+                >
+                  <ArrowRight size={16} />
+                </motion.span>
+              )}
+            </motion.li>
+          )
+        })}
+      </motion.ol>
     </section>
   )
 }
